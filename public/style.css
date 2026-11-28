@@ -137,7 +137,7 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent);
 }
 
 main { padding: 24px 20px; padding-bottom: 46vh; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 18px; }
 
 /* ---------- cards ---------- */
 .card {
@@ -208,12 +208,20 @@ main { padding: 24px 20px; padding-bottom: 46vh; }
 .warn { color: var(--red); }
 
 .card-actions {
-  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  display: flex; gap: 6px; flex-wrap: nowrap; align-items: center;
+  container-type: inline-size;
   margin-top: auto;
   padding: 10px 12px;
   border-top: 2px dashed var(--line);
 }
-.card-actions button { padding: 4px 9px; font-size: 11px; }
+.card-actions button {
+  padding: 4px 9px; font-size: 11px;
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+}
+.card-actions .menu, .card-actions .menu button { flex: none; }
+@container (max-width: 330px) {
+  .card-actions button { padding: 4px 6px; letter-spacing: 0; }
+}
 .card-actions .spacer { flex: 1; }
 .menu { position: relative; }
 .menu-list {

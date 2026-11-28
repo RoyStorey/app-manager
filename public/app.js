@@ -91,7 +91,7 @@ function cardHtml(app) {
     <div class="line" title="${esc(app.path)}"><span>${esc(app.displayPath || app.path)}</span></div>
     ${!app.exists && app.type !== 'cloning' ? `<div class="line warn">Folder is missing</div>` : ''}
     ${modeRow(app, running || busy)}
-    ${app.url ? `<div class="line"><a href="${esc(app.url)}" target="_blank" rel="noopener">${esc(app.url)}</a></div>` : ''}
+    ${app.url ? `<div class="line"><a href="${esc(app.url)}" target="_blank" rel="noopener" title="Open in a new tab">${esc(app.url)} ↗</a></div>` : ''}
     ${gitLine(app)}
     ${app.notes ? `<div class="line"><span>${esc(app.notes)}</span></div>` : ''}
   </div>
@@ -99,10 +99,9 @@ function cardHtml(app) {
     ${running || app.status === 'stopping'
       ? `<button data-act="stop" ${app.status === 'stopping' ? 'disabled' : ''}>Stop</button><button data-act="restart">Restart</button>`
       : `<button class="primary" data-act="start" ${!app.start || busy ? 'disabled' : ''}>Start</button>`}
-    ${running && app.url ? `<button data-act="visit">Open</button>` : ''}
     <button data-act="logs">Logs</button>
     <span class="spacer"></span>
-    ${g && g.isRepo ? `<button data-act="update" ${busy ? 'disabled' : ''} title="git pull, install if changed, restart if running">${g.behind ? `Update (${g.behind})` : 'Pull'}</button>` : ''}
+    ${g && g.isRepo ? `<button data-act="update" ${busy ? 'disabled' : ''} title="git pull, install if changed, restart if running">${g.behind ? `Pull ↓${g.behind}` : 'Pull'}</button>` : ''}
     <div class="menu">
       <button data-act="menu" aria-label="More actions">⋯</button>
       ${menuOpen ? `<div class="menu-list">
@@ -213,7 +212,6 @@ $('#grid').addEventListener('click', attempt(async (ev) => {
   switch (act) {
     case 'menu': state.menu = state.menu === id ? null : id; return render();
     case 'logs': return state.logApp === id && !$('#logs').hidden ? $('#logs-close').click() : openLogs(id);
-    case 'visit': return window.open(app.url, '_blank', 'noopener');
     case 'edit': render(); return openEdit(id);
     case 'editor': render(); return api('POST', `/api/apps/${id}/open`, { what: 'editor' });
     case 'folder': render(); return api('POST', `/api/apps/${id}/open`, { what: 'folder' });
