@@ -108,6 +108,7 @@ function cardHtml(app) {
         <button data-act="edit">Edit…</button>
         ${app.install ? `<button data-act="install" ${busy ? 'disabled' : ''}>Install dependencies</button>` : ''}
         ${g && g.isRepo ? `<button data-act="pull" ${busy ? 'disabled' : ''}>git pull only</button>` : ''}
+        ${g && g.isRepo && g.changed ? `<button data-act="stash-update" ${busy ? 'disabled' : ''}>Stash changes &amp; update</button>` : ''}
         <button data-act="editor">Open in editor</button>
         <button data-act="folder">Open folder</button>
         <button data-act="remove" class="danger">Remove from dashboard</button>
@@ -224,9 +225,15 @@ $('#grid').addEventListener('click', attempt(async (ev) => {
       if (act !== 'restart') openLogs(id);
       if (act === 'update' || act === 'pull') {
         const g = state.git.get(id);
-        if (g && g.changed && !confirm(`${app.name} has ${g.changed} uncommitted change(s). Pull anyway?\n\n(git only fast-forwards; it won't overwrite your changes.)`)) return;
+        if (g && g.changed && !confirm(`${app.name} has ${g.changed} uncommitted change(s). Pull anyway?\n\n(Your changes won't be overwritten. If they block the update, use ⋯ → Stash changes & update.)`)) return;
       }
       return api('POST', `/api/apps/${id}/${act}`);
+    case 'stash-update': {
+      render();
+      if (!confirm(`Set aside ${app.name}'s ${state.git.get(id).changed} local change(s) and update?\n\nNothing is deleted: your changes go into git stash. Run "git stash pop" in the folder to get them back.`)) return;
+      openLogs(id);
+      return api('POST', `/api/apps/${id}/stash-update`);
+    }
     case 'stop':
       return api('POST', `/api/apps/${id}/stop`);
     case 'mode': {

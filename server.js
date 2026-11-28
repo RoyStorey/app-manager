@@ -122,10 +122,11 @@ async function api(req, res, parts, query) {
       pull: () => { m.pull(id).catch(() => {}); },
       install: () => { m.install(id).catch(() => {}); },
       update: () => { m.update(id).catch(() => {}); },
+      'stash-update': () => { m.update(id, { stash: true }).catch(() => {}); },
     };
     if (!actions[action]) return send(res, 404, { error: 'Unknown action' });
     if (action === 'install' && !app.install) throw new Error('No install command for this app');
-    if (['pull', 'install', 'update'].includes(action) && m.view(app).task) throw new Error(`Busy: ${m.view(app).task} is running`);
+    if (['pull', 'install', 'update', 'stash-update'].includes(action) && m.view(app).task) throw new Error(`Busy: ${m.view(app).task} is running`);
     await actions[action]();
     return send(res, 200, m.view(store.getApp(id) || app));
   }
