@@ -50,6 +50,24 @@ function gitLine(app) {
   return `<div class="line">${bits.join('')}</div>${last}`;
 }
 
+function commandLine(app) {
+  const prod = app.mode === 'prod';
+  const cmd = prod ? app.prodStart : app.start;
+  if (!cmd) return `<span class="warn">No ${prod ? 'production ' : ''}start command — click ⋯ → Edit</span>`;
+  const chip = (c) => `<code title="${esc(c)}">${esc(c)}</code>`;
+  return prod && app.build ? `${chip(app.build)}<span class="arrow">→</span>${chip(cmd)}` : chip(cmd);
+}
+
+// DEV / PROD toggle. Only shown when the app has a production command.
+function modeRow(app) {
+  const mode = app.mode || 'dev';
+  const sw = app.prodStart ? `<div class="switch" role="group" aria-label="Run mode">
+      <button data-act="mode" data-mode="dev" class="${mode === 'dev' ? 'on' : ''}" aria-pressed="${mode === 'dev'}" title="Run the dev server">Dev</button>
+      <button data-act="mode" data-mode="prod" class="${mode === 'prod' ? 'on' : ''}" aria-pressed="${mode === 'prod'}" title="Build, then run the production server">Prod</button>
+    </div>` : '';
+  return `<div class="line mode-row">${sw}${commandLine(app)}</div>`;
+}
+
 function cardHtml(app) {
   const running = app.status === 'running';
   const busy = !!app.task;
@@ -72,7 +90,7 @@ function cardHtml(app) {
   <div class="meta">
     <div class="line" title="${esc(app.path)}"><span>${esc(app.displayPath || app.path)}</span></div>
     ${!app.exists && app.type !== 'cloning' ? `<div class="line warn">Folder is missing</div>` : ''}
-    <div class="line">${app.start ? `<code title="${esc(app.start)}">${esc(app.start)}</code>` : `<span class="warn">No start command — click ⋯ → Edit</span>`}</div>
+    ${modeRow(app, running || busy)}
     ${app.url ? `<div class="line"><a href="${esc(app.url)}" target="_blank" rel="noopener">${esc(app.url)}</a></div>` : ''}
     ${gitLine(app)}
     ${app.notes ? `<div class="line"><span>${esc(app.notes)}</span></div>` : ''}
@@ -213,6 +231,13 @@ $('#grid').addEventListener('click', attempt(async (ev) => {
       return api('POST', `/api/apps/${id}/${act}`);
     case 'stop':
       return api('POST', `/api/apps/${id}/stop`);
+    case 'mode': {
+      const mode = btn.dataset.mode;
+      if (mode === (app.mode || 'dev')) return;
+      await api('POST', `/api/apps/${id}/mode`, { mode });
+      if (app.status === 'running') { toast(`Restarting in ${mode.toUpperCase()} mode`); openLogs(id); }
+      return;
+    }
   }
 }));
 
@@ -319,6 +344,8 @@ function fillEdit(app) {
   form.path.value = app.path || '';
   form.start.value = app.start || '';
   form.install.value = app.install || '';
+  form.build.value = app.build || '';
+  form.prodStart.value = app.prodStart || '';
   form.url.value = app.manualUrl || ''; // only a URL set by hand, not one detected from logs
   form.port.value = app.port || '';
   form.env.value = Object.entries(app.env || {}).map(([k, v]) => `${k}=${v}`).join('\n');
@@ -345,6 +372,8 @@ dlgEdit.addEventListener('close', attempt(async () => {
     path: form.path.value.trim(),
     start: form.start.value.trim(),
     install: form.install.value.trim(),
+    build: form.build.value.trim(),
+    prodStart: form.prodStart.value.trim(),
     url: form.url.value.trim(),
     port: form.port.value.trim(),
     env,
@@ -359,6 +388,8 @@ $('#edit-redetect').onclick = attempt(async () => {
   const app = await api('POST', `/api/apps/${editing}/redetect`);
   form.start.value = app.start || '';
   form.install.value = app.install || '';
+  form.build.value = app.build || '';
+  form.prodStart.value = app.prodStart || '';
   toast(app.start ? `Detected: ${app.framework || app.type}` : 'Could not detect a start command');
 });
 

@@ -24,6 +24,7 @@ Open http://localhost:4321. To use another port: `npm start -- --port 5000`.
   | Deno, Rust, Go, Ruby/Rails, PHP/Laravel | the usual | the usual |
   | `Procfile`, `Makefile` (`run`/`dev`/`start`), `index.html` | `web:` line, `make run`, static server | |
   Every command is editable per app.
+- **DEV / PROD switch** on each card. DEV runs the dev server (`npm run dev`). PROD runs the build (`npm run build`), then the production server (`npm start`, or `npm run preview` for Vite). Flipping it on a running app restarts it in the new mode. Shown for any app with a production start command; set one under ⋯ → Edit.
 - **Start / stop / restart** with live logs. The app's URL is picked up from its output.
 - **Git:** shows branch, commits behind/ahead and uncommitted changes. **Update** = pull, reinstall if something changed, restart if running. **Check updates** / **Update all** do this across every app (repos with local changes are skipped).
 - Per-app env vars, `PORT`, notes, and **auto-start** when App Manager launches.
@@ -50,6 +51,8 @@ Drop an `app-manager.json` in a project's root and it wins over auto-detection:
   "name": "My App",
   "start": "npm run dev -- --host",
   "install": "npm ci",
+  "build": "npm run build",
+  "prodStart": "npm start",
   "port": 3000,
   "url": "http://localhost:3000",
   "env": { "NODE_ENV": "development" }
@@ -58,7 +61,7 @@ Drop an `app-manager.json` in a project's root and it wins over auto-detection:
 
 Tip: add this line to your global `CLAUDE.md` so new projects come with one:
 
-> When creating a new app, add an `app-manager.json` in the root with `name`, `start`, `install`, and `port`.
+> When creating a new app, add an `app-manager.json` in the root with `name`, `start`, `install`, `build`, `prodStart`, and `port`.
 
 ## Notes
 

@@ -31,7 +31,7 @@ function allowed(req) {
   return true;
 }
 
-const EDITABLE = ['name', 'path', 'start', 'install', 'url', 'port', 'env', 'autoStart', 'notes'];
+const EDITABLE = ['name', 'path', 'start', 'install', 'build', 'prodStart', 'url', 'port', 'env', 'autoStart', 'notes'];
 
 async function api(req, res, parts, query) {
   const [, , resource, id, action] = parts; // /api/<resource>/<id>/<action>
@@ -112,9 +112,10 @@ async function api(req, res, parts, query) {
 
   if (method === 'POST') {
     const actions = {
-      start: () => m.start(id),
+      start: () => { m.start(id).catch((e) => m.sys(id, e.message)); },
+      mode: async () => m.setMode(id, (await readBody(req)).mode),
       stop: () => m.stop(id),
-      restart: () => m.restart(id),
+      restart: () => { m.restart(id).catch((e) => m.sys(id, e.message)); },
       redetect: () => m.redetect(id),
       'clear-logs': () => m.clearLogs(id),
       open: async () => m.openPath(id, (await readBody(req)).what),
@@ -148,10 +149,19 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// Fill in build/prod commands for apps added before DEV/PROD mode existed.
+const { detect } = require('./lib/detect');
+for (const a of store.listApps()) {
+  if (a.prodStart === undefined && fs.existsSync(a.path)) {
+    const d = detect(a.path);
+    store.updateApp(a.id, { build: d.build || '', prodStart: d.prodStart || '', mode: 'dev' });
+  }
+}
+
 server.listen(PORT, HOST, () => {
   console.log(`App Manager running at http://localhost:${PORT}`);
   for (const a of store.listApps()) {
-    if (a.autoStart) try { m.start(a.id); } catch (e) { console.log(`Could not auto-start ${a.name}: ${e.message}`); }
+    if (a.autoStart) try { m.start(a.id).catch(() => {}); } catch (e) { console.log(`Could not auto-start ${a.name}: ${e.message}`); }
   }
 });
 

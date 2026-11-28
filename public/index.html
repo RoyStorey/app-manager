@@ -89,8 +89,17 @@
       <h2>Edit app</h2>
       <label>Name<input name="name" required /></label>
       <label>Folder<input name="path" required /></label>
-      <label>Start command<input name="start" class="mono" placeholder="npm run dev" /></label>
       <label>Install command<input name="install" class="mono" placeholder="npm install" /></label>
+      <fieldset class="modes">
+        <legend>Dev mode</legend>
+        <label>Start command<input name="start" class="mono" placeholder="npm run dev" /></label>
+      </fieldset>
+      <fieldset class="modes prod">
+        <legend>Prod mode</legend>
+        <label>Build command<input name="build" class="mono" placeholder="npm run build" /></label>
+        <label>Start command<input name="prodStart" class="mono" placeholder="npm start" /></label>
+        <p class="hint">Fill in the start command to get a DEV / PROD switch on the card.</p>
+      </fieldset>
       <div class="row">
         <label class="grow">URL<input name="url" placeholder="Auto-detected from logs" /></label>
         <label style="width:110px">PORT<input name="port" inputmode="numeric" placeholder="—" /></label>
