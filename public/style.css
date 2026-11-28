@@ -365,3 +365,16 @@ dialog::backdrop { background: rgba(20, 18, 14, 0.55); }
 fieldset.modes { margin: 0; padding: 10px 12px 12px; border: 2px dashed var(--line); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 fieldset.modes legend { padding: 0 6px; font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
 fieldset.modes.prod legend { background: var(--accent); color: var(--accent-ink); border: 2px solid var(--line); }
+
+/* Open-in-browser: a link dressed as a switchboard button */
+.meta .url-line { gap: 10px; }
+.meta a.open-btn {
+  flex: none; overflow: visible;
+  font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none;
+  padding: 2px 8px;
+  background: var(--accent); color: var(--accent-ink);
+  border: 2px solid var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.meta a.open-btn:hover { filter: brightness(1.06); text-decoration: none; }
+.meta a.open-btn:active { transform: translate(2px, 2px); box-shadow: none; }

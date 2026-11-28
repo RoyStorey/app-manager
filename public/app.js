@@ -91,7 +91,7 @@ function cardHtml(app) {
     <div class="line" title="${esc(app.path)}"><span>${esc(app.displayPath || app.path)}</span></div>
     ${!app.exists && app.type !== 'cloning' ? `<div class="line warn">Folder is missing</div>` : ''}
     ${modeRow(app, running || busy)}
-    ${app.url ? `<div class="line"><a href="${esc(app.url)}" target="_blank" rel="noopener" title="Open in a new tab">${esc(app.url)} ↗</a></div>` : ''}
+    ${app.url ? `<div class="line url-line">${running ? `<a class="open-btn" href="${esc(app.url)}" target="_blank" rel="noopener" title="Open in a new tab">Open ↗</a>` : ''}<a href="${esc(app.url)}" target="_blank" rel="noopener">${esc(app.url)}</a></div>` : ''}
     ${gitLine(app)}
     ${app.notes ? `<div class="line"><span>${esc(app.notes)}</span></div>` : ''}
   </div>
