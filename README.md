@@ -27,7 +27,8 @@ Open http://localhost:4321. To use another port: `npm start -- --port 5000`.
 - **DEV / PROD switch** on each card. DEV runs the dev server (`npm run dev`). PROD runs the build (`npm run build`), then the production server (`npm start`, or `npm run preview` for Vite). Flipping it on a running app restarts it in the new mode. Shown for any app with a production start command; set one under ⋯ → Edit.
 - **Start / stop / restart** with live logs. The app's URL is picked up from its output.
 - **Git:** shows branch, commits behind/ahead and uncommitted changes. **Update** = pull, reinstall if something changed, restart if running. **Check updates** / **Update all** do this across every app (repos with local changes are skipped).
-- Per-app env vars, `PORT`, notes, and **auto-start** when App Manager launches.
+- **Ports:** set a port under ⋯ → Edit and the app runs on it. It's passed as `PORT` and, for tools that ignore that (Vite, Next, Astro, Flask, Django, uvicorn, Streamlit, Rails, Laravel, `serve`, …), as the right `--port` flag. If the port is taken, the next free one is used. Changing it on a running app restarts it.
+- Per-app env vars, notes, and **auto-start** when App Manager launches.
 - Open any app in your editor (`code` by default) or file browser.
 
 Project-local `.venv`, `venv` and `node_modules/.bin` are put on `PATH` automatically.

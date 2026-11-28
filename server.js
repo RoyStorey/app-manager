@@ -100,9 +100,8 @@ async function api(req, res, parts, query) {
     if (method === 'PATCH') {
       const b = await readBody(req);
       const patch = Object.fromEntries(Object.entries(b).filter(([k]) => EDITABLE.includes(k)));
-      store.updateApp(id, patch);
-      m.emitApp(id);
-      return send(res, 200, m.view(store.getApp(id)));
+      const result = await m.applyEdit(id, patch);
+      return send(res, 200, { ...m.view(store.getApp(id)), ...result });
     }
     if (method === 'DELETE') { await m.remove(id); return send(res, 200, { ok: true }); }
   }

@@ -366,7 +366,7 @@ dlgEdit.addEventListener('close', attempt(async () => {
     const m = line.match(/^\s*([\w.-]+)\s*=\s*(.*)$/);
     if (m) env[m[1]] = m[2];
   }
-  await api('PATCH', `/api/apps/${editing}`, {
+  const saved = await api('PATCH', `/api/apps/${editing}`, {
     name: form.name.value.trim(),
     path: form.path.value.trim(),
     start: form.start.value.trim(),
@@ -380,7 +380,7 @@ dlgEdit.addEventListener('close', attempt(async () => {
     autoStart: form.autoStart.checked,
   });
   refreshGit(editing);
-  toast('Saved');
+  toast([saved.note, saved.restarted ? 'Restarting to apply' : 'Saved'].filter(Boolean).join('. '));
 }));
 
 $('#edit-redetect').onclick = attempt(async () => {
