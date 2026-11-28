@@ -31,7 +31,7 @@ function allowed(req) {
   return true;
 }
 
-const EDITABLE = ['name', 'path', 'start', 'install', 'build', 'prodStart', 'url', 'port', 'env', 'autoStart', 'notes'];
+const EDITABLE = ['name', 'path', 'start', 'install', 'build', 'prodStart', 'url', 'port', 'env', 'expose', 'autoStart', 'notes'];
 
 async function api(req, res, parts, query) {
   const [, , resource, id, action] = parts; // /api/<resource>/<id>/<action>

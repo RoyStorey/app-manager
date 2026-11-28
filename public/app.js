@@ -84,6 +84,7 @@ function cardHtml(app) {
     <span class="dot ${dotClass}"></span>
     <span class="name" title="${esc(app.name)}">${esc(app.name)}</span>
     ${app.type && app.type !== 'unknown' ? `<span class="badge">${esc(app.framework || app.type)}</span>` : ''}
+    ${app.expose ? `<span class="badge net" title="Open to network">Net</span>` : ''}
     <span class="spacer"></span>
     <span class="status-text ${busy ? '' : app.status}">${esc(statusLabel)}</span>
   </div>
@@ -92,6 +93,7 @@ function cardHtml(app) {
     ${!app.exists && app.type !== 'cloning' ? `<div class="line warn">Folder is missing</div>` : ''}
     ${modeRow(app, running || busy)}
     ${app.url ? `<div class="line url-line">${running ? `<a class="open-btn" href="${esc(app.url)}" target="_blank" rel="noopener" title="Open in a new tab">Open ↗</a>` : ''}<a href="${esc(app.url)}" target="_blank" rel="noopener">${esc(app.url)}</a></div>` : ''}
+    ${app.lanUrl ? `<div class="line"><span>Network</span><a href="${esc(app.lanUrl)}" target="_blank" rel="noopener" title="Address for other devices on your network">${esc(app.lanUrl)}</a></div>` : ''}
     ${gitLine(app)}
     ${app.notes ? `<div class="line"><span>${esc(app.notes)}</span></div>` : ''}
   </div>
@@ -357,6 +359,7 @@ function fillEdit(app) {
   form.env.value = Object.entries(app.env || {}).map(([k, v]) => `${k}=${v}`).join('\n');
   form.notes.value = app.notes || '';
   form.autoStart.checked = !!app.autoStart;
+  form.expose.checked = !!app.expose;
 }
 
 async function openEdit(id) {
@@ -385,6 +388,7 @@ dlgEdit.addEventListener('close', attempt(async () => {
     env,
     notes: form.notes.value.trim(),
     autoStart: form.autoStart.checked,
+    expose: form.expose.checked,
   });
   refreshGit(editing);
   toast([saved.note, saved.restarted ? 'Restarting to apply' : 'Saved'].filter(Boolean).join('. '));

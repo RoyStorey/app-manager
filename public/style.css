@@ -378,3 +378,6 @@ fieldset.modes.prod legend { background: var(--accent); color: var(--accent-ink)
 }
 .meta a.open-btn:hover { filter: brightness(1.06); text-decoration: none; }
 .meta a.open-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+/* "Open to network" marker */
+.badge.net { background: var(--accent); color: var(--accent-ink); border-color: var(--text); }
