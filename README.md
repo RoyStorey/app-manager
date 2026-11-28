@@ -1,0 +1,67 @@
+# App Manager
+
+A local dashboard to run, stop, update and clone all your apps, no matter how each one starts (npm, Python, Docker, Rust, Go…).
+
+## Run it
+
+Needs Node 18+. No dependencies.
+
+```bash
+npm start
+```
+
+Open http://localhost:4321. To use another port: `npm start -- --port 5000`.
+
+## What it does
+
+- **Add apps** from a local folder, from GitHub (clone by URL or pick from your repos), or **scan** a folder full of projects.
+- **Auto-detects** how to install and start each app:
+  | Detected | Start | Install |
+  |---|---|---|
+  | `package.json` (npm/pnpm/yarn/bun) | `dev` → `start` → `serve` script | `<pm> install` |
+  | Python (Django, FastAPI, Flask, Streamlit, plain) | e.g. `python manage.py runserver` | creates `.venv` + `pip install`, or uv/poetry/pipenv |
+  | `docker-compose.yml` / `compose.yaml` | `docker compose up` | `docker compose build` |
+  | Deno, Rust, Go, Ruby/Rails, PHP/Laravel | the usual | the usual |
+  | `Procfile`, `Makefile` (`run`/`dev`/`start`), `index.html` | `web:` line, `make run`, static server | |
+  Every command is editable per app.
+- **Start / stop / restart** with live logs. The app's URL is picked up from its output.
+- **Git:** shows branch, commits behind/ahead and uncommitted changes. **Update** = pull, reinstall if something changed, restart if running. **Check updates** / **Update all** do this across every app (repos with local changes are skipped).
+- Per-app env vars, `PORT`, notes, and **auto-start** when App Manager launches.
+- Open any app in your editor (`code` by default) or file browser.
+
+Project-local `.venv`, `venv` and `node_modules/.bin` are put on `PATH` automatically.
+
+## Seeing your GitHub repos
+
+The "From GitHub" tab lists your repos using the [GitHub CLI](https://cli.github.com). Install it and run:
+
+```bash
+gh auth login
+```
+
+Without it you can still paste any repo URL or `owner/repo`. Private repos clone using your normal git credentials.
+
+## Tell it exactly how to run an app
+
+Drop an `app-manager.json` in a project's root and it wins over auto-detection:
+
+```json
+{
+  "name": "My App",
+  "start": "npm run dev -- --host",
+  "install": "npm ci",
+  "port": 3000,
+  "url": "http://localhost:3000",
+  "env": { "NODE_ENV": "development" }
+}
+```
+
+Tip: add this line to your global `CLAUDE.md` so new projects come with one:
+
+> When creating a new app, add an `app-manager.json` in the root with `name`, `start`, `install`, and `port`.
+
+## Notes
+
+- Only listens on `127.0.0.1`, and rejects requests from other websites, because it can run commands on your machine.
+- Your app list lives in `data/` (git-ignored). Set `APP_MANAGER_DATA` to keep it somewhere else.
+- Stopping App Manager (Ctrl+C) stops the apps it started.
