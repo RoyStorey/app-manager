@@ -308,7 +308,7 @@ $('#add-local-go').onclick = async () => {
   $('#add-error').textContent = '';
   try {
     const app = await api('POST', '/api/apps', { path: $('#add-path').value.trim() });
-    toast(`Added ${app.name}`);
+    toast(app.start ? `Added ${app.name}: ${app.framework || app.type} · ${app.start}` : `Added ${app.name}, but no start command found. Set one under ⋯ → Edit`, !app.start);
     $('#add-path').value = '';
     dlgAdd.close();
     refreshGit(app.id);
@@ -321,7 +321,8 @@ $('#scan-go').onclick = async () => {
   $('#add-error').textContent = '';
   try {
     const added = await api('POST', '/api/scan', { dir: $('#scan-dir').value.trim() });
-    toast(added.length ? `Added ${added.length} app(s)` : 'No new projects found');
+    const missing = added.filter((a) => !a.start).length;
+    toast(added.length ? `Added ${added.length} app(s)${missing ? `, ${missing} need a start command` : ''}` : 'No new projects found');
     dlgAdd.close();
     added.forEach((a) => refreshGit(a.id));
   } catch (e) {

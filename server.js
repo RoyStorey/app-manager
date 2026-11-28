@@ -149,14 +149,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-// Fill in build/prod commands for apps added before DEV/PROD mode existed.
-const { detect } = require('./lib/detect');
-for (const a of store.listApps()) {
-  if (a.prodStart === undefined && fs.existsSync(a.path)) {
-    const d = detect(a.path);
-    store.updateApp(a.id, { build: d.build || '', prodStart: d.prodStart || '', mode: 'dev' });
-  }
-}
+m.redetectIfMissing();
 
 server.listen(PORT, HOST, () => {
   console.log(`App Manager running at http://localhost:${PORT}`);
