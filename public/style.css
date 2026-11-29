@@ -381,3 +381,9 @@ fieldset.modes.prod legend { background: var(--accent); color: var(--accent-ink)
 
 /* "Open to network" marker */
 .badge.net { background: var(--accent); color: var(--accent-ink); border-color: var(--text); }
+
+/* Hosted on the internet (Caddy) */
+.badge.web { background: var(--text); color: var(--panel); border-color: var(--text); }
+fieldset.modes.web legend { background: var(--text); color: var(--panel); border: 2px solid var(--line); }
+.hint.ok { color: var(--green); }
+.hint.warn { color: var(--red); }

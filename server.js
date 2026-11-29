@@ -31,7 +31,7 @@ function allowed(req) {
   return true;
 }
 
-const EDITABLE = ['name', 'path', 'start', 'install', 'build', 'prodStart', 'url', 'port', 'env', 'expose', 'autoStart', 'notes'];
+const EDITABLE = ['name', 'path', 'start', 'install', 'build', 'prodStart', 'url', 'port', 'env', 'expose', 'public', 'domain', 'autoStart', 'notes'];
 
 async function api(req, res, parts, query) {
   const [, , resource, id, action] = parts; // /api/<resource>/<id>/<action>
@@ -51,8 +51,16 @@ async function api(req, res, parts, query) {
     if (method === 'GET') return send(res, 200, store.getSettings());
     if (method === 'PUT') {
       const b = await readBody(req);
-      return send(res, 200, store.updateSettings({ appsDir: b.appsDir, editorCommand: b.editorCommand }));
+      const before = JSON.stringify([store.getSettings().caddyfile, store.getSettings().caddyAdmin]);
+      const saved = store.updateSettings({ appsDir: b.appsDir, editorCommand: b.editorCommand, caddyfile: b.caddyfile, caddyAdmin: b.caddyAdmin });
+      if (before !== JSON.stringify([saved.caddyfile, saved.caddyAdmin]) && store.listApps().some((a) => a.public)) m.syncCaddy();
+      return send(res, 200, saved);
     }
+  }
+
+  if (resource === 'caddy') {
+    if (method === 'GET') return send(res, 200, await m.caddyStatus());
+    if (method === 'POST' && id === 'sync') return send(res, 200, await m.syncCaddy());
   }
 
   if (resource === 'github' && id === 'repos') return send(res, 200, await m.listGithubRepos());
@@ -150,6 +158,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 m.redetectIfMissing();
+if (store.listApps().some((a) => a.public)) m.syncCaddy(); // make sure Caddy matches on startup
 
 server.listen(PORT, HOST, () => {
   console.log(`App Manager running at http://localhost:${PORT}`);

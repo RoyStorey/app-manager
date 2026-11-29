@@ -106,6 +106,12 @@
       </div>
       <label>Environment variables<textarea name="env" class="mono" rows="3" placeholder="KEY=value (one per line)"></textarea></label>
       <label>Notes<textarea name="notes" rows="2"></textarea></label>
+      <fieldset class="modes web">
+        <legend>Internet</legend>
+        <label class="check"><input type="checkbox" name="public" /> Host on the internet (HTTPS through Caddy)</label>
+        <label>Domain<input name="domain" class="mono" placeholder="goalpost.training, www.goalpost.training" /></label>
+        <p class="hint">Point the domain's DNS at your public IP and forward ports 80 and 443 to this PC. Caddy gets the HTTPS certificate. Caddy settings are under Settings.</p>
+      </fieldset>
       <label class="check"><input type="checkbox" name="expose" /> Open to network (other devices, port forwarding)</label>
       <p class="hint">Listens on all network interfaces instead of just this computer. Anyone who can reach this computer on that port can use the app.</p>
       <label class="check"><input type="checkbox" name="autoStart" /> Start automatically when App Manager starts</label>
@@ -124,6 +130,12 @@
       <h2>Settings</h2>
       <label>Clone GitHub repos into<input name="appsDir" /></label>
       <label>Editor command<input name="editorCommand" class="mono" placeholder="code" /></label>
+      <fieldset class="modes web">
+        <legend>Caddy</legend>
+        <label>Caddyfile<input name="caddyfile" class="mono" placeholder="C:\caddy\Caddyfile" /></label>
+        <label>Admin address<input name="caddyAdmin" class="mono" placeholder="http://localhost:2019" /></label>
+        <p class="hint" id="caddy-status">Checking Caddy…</p>
+      </fieldset>
       <div class="row end">
         <button value="cancel" class="ghost" formnovalidate>Cancel</button>
         <button value="save" class="primary">Save</button>

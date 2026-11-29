@@ -85,6 +85,7 @@ function cardHtml(app) {
     <span class="name" title="${esc(app.name)}">${esc(app.name)}</span>
     ${app.type && app.type !== 'unknown' ? `<span class="badge">${esc(app.framework || app.type)}</span>` : ''}
     ${app.expose ? `<span class="badge net" title="Open to network">Net</span>` : ''}
+    ${app.publicUrl ? `<span class="badge web" title="Hosted on the internet through Caddy">Web</span>` : ''}
     <span class="spacer"></span>
     <span class="status-text ${busy ? '' : app.status}">${esc(statusLabel)}</span>
   </div>
@@ -93,6 +94,7 @@ function cardHtml(app) {
     ${!app.exists && app.type !== 'cloning' ? `<div class="line warn">Folder is missing</div>` : ''}
     ${modeRow(app, running || busy)}
     ${app.url ? `<div class="line url-line">${running ? `<a class="open-btn" href="${esc(app.url)}" target="_blank" rel="noopener" title="Open in a new tab">Open ↗</a>` : ''}<a href="${esc(app.url)}" target="_blank" rel="noopener">${esc(app.url)}</a></div>` : ''}
+    ${app.publicUrl ? `<div class="line"><span>Internet</span><a href="${esc(app.publicUrl)}" target="_blank" rel="noopener">${esc(app.publicUrl)}</a></div>` : ''}
     ${app.lanUrl ? `<div class="line"><span>Network</span><a href="${esc(app.lanUrl)}" target="_blank" rel="noopener" title="Address for other devices on your network">${esc(app.lanUrl)}</a></div>` : ''}
     ${gitLine(app)}
     ${app.notes ? `<div class="line"><span>${esc(app.notes)}</span></div>` : ''}
@@ -360,6 +362,8 @@ function fillEdit(app) {
   form.notes.value = app.notes || '';
   form.autoStart.checked = !!app.autoStart;
   form.expose.checked = !!app.expose;
+  form.public.checked = !!app.public;
+  form.domain.value = app.domain || '';
 }
 
 async function openEdit(id) {
@@ -376,22 +380,33 @@ dlgEdit.addEventListener('close', attempt(async () => {
     const m = line.match(/^\s*([\w.-]+)\s*=\s*(.*)$/);
     if (m) env[m[1]] = m[2];
   }
-  const saved = await api('PATCH', `/api/apps/${editing}`, {
-    name: form.name.value.trim(),
-    path: form.path.value.trim(),
-    start: form.start.value.trim(),
-    install: form.install.value.trim(),
-    build: form.build.value.trim(),
-    prodStart: form.prodStart.value.trim(),
-    url: form.url.value.trim(),
-    port: form.port.value.trim(),
-    env,
-    notes: form.notes.value.trim(),
-    autoStart: form.autoStart.checked,
-    expose: form.expose.checked,
-  });
+  let saved;
+  try {
+    saved = await api('PATCH', `/api/apps/${editing}`, {
+      name: form.name.value.trim(),
+      path: form.path.value.trim(),
+      start: form.start.value.trim(),
+      install: form.install.value.trim(),
+      build: form.build.value.trim(),
+      prodStart: form.prodStart.value.trim(),
+      url: form.url.value.trim(),
+      port: form.port.value.trim(),
+      env,
+      notes: form.notes.value.trim(),
+      autoStart: form.autoStart.checked,
+      expose: form.expose.checked,
+      public: form.public.checked,
+      domain: form.domain.value.trim(),
+    });
+  } catch (e) {
+    toast(e.message, true);
+    dlgEdit.showModal(); // keep what you typed
+    return;
+  }
   refreshGit(editing);
-  toast([saved.note, saved.restarted ? 'Restarting to apply' : 'Saved'].filter(Boolean).join('. '));
+  const c = saved.caddy;
+  const caddyMsg = !c ? '' : c.ok ? `Caddy updated${saved.publicUrl ? `: ${saved.publicUrl}` : ''}` : c.error;
+  toast([saved.note, saved.restarted ? 'Restarting to apply' : 'Saved', caddyMsg].filter(Boolean).join('. '), c && !c.ok);
 }));
 
 $('#edit-redetect').onclick = attempt(async () => {
@@ -407,14 +422,36 @@ $('#edit-redetect').onclick = attempt(async () => {
 
 const dlgSettings = $('#dlg-settings');
 const sform = $('#settings-form');
+async function showCaddyStatus() {
+  const el = $('#caddy-status');
+  el.textContent = 'Checking Caddy…';
+  try {
+    const s = await api('GET', '/api/caddy');
+    const last = s.last && !s.last.ok ? ` Last update failed: ${s.last.error}` : '';
+    el.textContent = (s.reachable ? `■ Caddy is running (${s.admin}).` : `□ Caddy isn't running or can't be reached at ${s.admin}.`)
+      + (s.fileExists ? '' : ` ${s.file} doesn't exist yet; it's created when you host an app.`) + last;
+    el.className = 'hint ' + (s.reachable && !last ? 'ok' : 'warn');
+  } catch (e) {
+    el.textContent = e.message;
+  }
+}
+
 $('#btn-settings').onclick = () => {
   sform.appsDir.value = state.settings.appsDir || '';
   sform.editorCommand.value = state.settings.editorCommand || '';
+  sform.caddyfile.value = state.settings.caddyfile || '';
+  sform.caddyAdmin.value = state.settings.caddyAdmin || '';
   dlgSettings.showModal();
+  showCaddyStatus();
 };
 dlgSettings.addEventListener('close', attempt(async () => {
   if (dlgSettings.returnValue !== 'save') return;
-  state.settings = await api('PUT', '/api/settings', { appsDir: sform.appsDir.value.trim(), editorCommand: sform.editorCommand.value.trim() });
+  state.settings = await api('PUT', '/api/settings', {
+    appsDir: sform.appsDir.value.trim(),
+    editorCommand: sform.editorCommand.value.trim(),
+    caddyfile: sform.caddyfile.value.trim() || undefined,
+    caddyAdmin: sform.caddyAdmin.value.trim() || undefined,
+  });
   toast('Settings saved');
 }));
 
@@ -458,6 +495,7 @@ function connect() {
       if (prev && prev.task && !e.app.task) refreshGit(e.app.id);
       if (state.logApp === e.app.id) $('#logs-title').textContent = e.app.name;
     }
+    if (e.type === 'caddy' && !e.caddy.ok) toast(e.caddy.error, true);
     if (e.type === 'removed') {
       state.apps.delete(e.id);
       state.git.delete(e.id);

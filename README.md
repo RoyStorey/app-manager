@@ -29,6 +29,7 @@ Open http://localhost:4321. To use another port: `npm start -- --port 5000`.
 - **Git:** shows branch, commits behind/ahead and uncommitted changes. **Update** = pull, reinstall if something changed, restart if running. **Check updates** / **Update all** do this across every app (repos with local changes are skipped).
 - **Ports:** set a port under ⋯ → Edit and the app runs on it. It's passed as `PORT` and, for tools that ignore that (Vite, Next, Astro, Flask, Django, uvicorn, Streamlit, Rails, Laravel, `serve`, …), as the right `--port` flag. If the port is taken, the next free one is used. Changing it on a running app restarts it.
 - **Open to network:** tick it under ⋯ → Edit to make an app reachable from other devices (and port forwarding). Adds the right flag (`--host`, `-H 0.0.0.0`, `0.0.0.0:PORT`, …) and shows the app's network address on the card.
+- **Host on the internet (Caddy):** under ⋯ → Edit, tick *Host on the internet* and enter a domain. App Manager writes a site block into its own section of your Caddyfile and reloads Caddy, which handles HTTPS. Site blocks you wrote by hand for the same domain are taken over (a `.bak` copy is kept). If the app's port shifts because it was busy, Caddy is re-pointed automatically. Caddyfile location and admin address are in Settings (default `C:\caddy\Caddyfile`, `http://localhost:2019`).
 - Per-app env vars, notes, and **auto-start** when App Manager launches.
 - Open any app in your editor (`code` by default) or file browser.
 
